@@ -1307,6 +1307,9 @@ model CouncilDivisionConfig {
   reviewChannelId String @default("")
   // Optional role worn by everyone in the division, granted on assignment.
   divisionRoleId  String @default("")
+  // Where this division's approved promotions are announced. Empty falls back
+  // to the parent division's, then to the server-wide announce channel.
+  announceChannelId String @default("")
 
   updatedAt DateTime @default(now()) @updatedAt
 

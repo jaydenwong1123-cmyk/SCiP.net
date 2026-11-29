@@ -28,6 +28,7 @@ import { isGuildAdmin } from "@/lib/engine/permissions";
 import { pageOf } from "@/lib/engine/embeds";
 import {
   getCouncilConfig,
+  announceChannelFor,
   getDivisionConfigs,
   rest,
   reviewChannelFor,
@@ -1088,7 +1089,6 @@ async function handleCrimson(
       ["hands_role", "handsRoleId"],
       ["scarlet_role", "scarletRoleId"],
       ["member_role", "memberRoleId"],
-      ["announce_channel", "announceChannelId"],
       ["security_channel", "securityChannelId"],
     ];
     const changed: string[] = [];
@@ -1096,6 +1096,17 @@ async function handleCrimson(
       const value = id(opts, option);
       if (value) {
         patch[field] = value;
+        changed.push(`\`${option}\``);
+      }
+    }
+    // Each division announces its promotions in its own channel
+    // (clerical_announce_channel, operational_announce_channel).
+    const announce: [DivisionKey, string][] = [];
+    for (const key of DIVISION_KEYS) {
+      const option = `${key}_announce_channel`;
+      const value = id(opts, option);
+      if (value) {
+        announce.push([key, value]);
         changed.push(`\`${option}\``);
       }
     }
@@ -1114,6 +1125,12 @@ async function handleCrimson(
       return text("Nothing to change. Pass at least one role or channel, or run `/crimson settings` to see what is set.");
     }
     const saved = await saveCouncilConfig(guildId, patch);
+    const divisions = { ...ctx.divisions };
+    for (const [key, channelId] of announce) {
+      divisions[key] = await saveDivisionConfig(guildId, key, {
+        announceChannelId: channelId,
+      });
+    }
     await securityAlert(
       SECURITY,
       saved,
@@ -1121,7 +1138,7 @@ async function handleCrimson(
       `${mention(actor.id)} changed ${listOf(changed)} with \`/crimson setup\`.`,
       COLOR.info
     );
-    return reply({ embeds: [settingsEmbed(saved, ctx.divisions)] });
+    return reply({ embeds: [settingsEmbed(saved, divisions)] });
   }
 
   if (path === "division") {
@@ -1290,7 +1307,6 @@ function settingsEmbed(config: CouncilConfig, divisions: DivisionConfigs): Embed
   const fields = [
     { name: "Hands of the O5", value: `${role(config.handsRoleId)}\n_full control_`, inline: true },
     { name: "Scarlet Representative", value: `${role(config.scarletRoleId)}\n_reviews every division_`, inline: true },
-    { name: "Announcements", value: channel(config.announceChannelId), inline: true },
     {
       name: "Member role",
       value: config.memberRoleId
@@ -1325,7 +1341,7 @@ function settingsEmbed(config: CouncilConfig, divisions: DivisionConfigs): Embed
         : role(d.reviewerRoleId);
     fields.push({
       name: DIVISIONS[key].label,
-      value: `HMR: ${hr}\nMR: ${role(d.staffRoleId)}\nReview: ${review}\nDivision role: ${role(d.divisionRoleId)}`,
+      value: `HMR: ${hr}\nMR: ${role(d.staffRoleId)}\nReview: ${review}\nAnnouncements: ${channel(announceChannelFor(config, divisions, key))}\nDivision role: ${role(d.divisionRoleId)}`,
       inline: true,
     });
   }

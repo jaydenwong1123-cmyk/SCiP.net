@@ -80,14 +80,15 @@ take up to an hour to see them. For anyone else to invite it, turn on
 ## Part 4: Server-wide roles
 
 ```
-/crimson setup hands_role:@Hands of the O5 scarlet_role:@Scarlet Representative announce_channel:#promotions
+/crimson setup hands_role:@Hands of the O5 scarlet_role:@Scarlet Representative operational_announce_channel:#operational-promotions clerical_announce_channel:#clerical-promotions
 ```
 
 | Option | What it does |
 |---|---|
 | `hands_role` | Full control of the bot, including all configuration |
 | `scarlet_role` | Can review, assign and award points in **every** division, and post announcements |
-| `announce_channel` | Optional. Approved promotions are announced here |
+| `operational_announce_channel` | Optional. Approved Operational promotions are announced here |
+| `clerical_announce_channel` | Optional. Approved Clerical promotions are announced here |
 | `member_role` | Optional. Once set, only people with this role (or a division role the bot knows) can use the bot |
 | `points_webhook` | Optional. A public log of every point change, set up the same way as in The Engine |
 | `security_channel` | Where lockdowns and settings changes are reported. Make it admin-only |

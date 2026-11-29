@@ -240,8 +240,14 @@ export const COUNCIL_COMMANDS = [
             required: false,
           },
           {
-            name: "announce_channel",
-            description: "Where approved promotions are announced (optional)",
+            name: "operational_announce_channel",
+            description: "Where approved Operational promotions are announced (optional)",
+            type: OptionType.Channel,
+            required: false,
+          },
+          {
+            name: "clerical_announce_channel",
+            description: "Where approved Clerical promotions are announced (optional)",
             type: OptionType.Channel,
             required: false,
           },

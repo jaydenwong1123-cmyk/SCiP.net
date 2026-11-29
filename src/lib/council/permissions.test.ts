@@ -27,8 +27,8 @@ const CONFIG: CouncilConfig = {
 
 const DIVS: DivisionConfigs = {
   ...emptyDivisionConfigs(),
-  clerical: { reviewerRoleId: "c-hr", staffRoleId: "c-staff", reviewChannelId: "", divisionRoleId: "c-div" },
-  operational: { reviewerRoleId: "o-hr", staffRoleId: "o-staff", reviewChannelId: "", divisionRoleId: "" },
+  clerical: { reviewerRoleId: "c-hr", staffRoleId: "c-staff", reviewChannelId: "", divisionRoleId: "c-div", announceChannelId: "" },
+  operational: { reviewerRoleId: "o-hr", staffRoleId: "o-staff", reviewChannelId: "", divisionRoleId: "", announceChannelId: "" },
 };
 
 const member = (roles: string[], permissions = "0"): InteractionMember => ({

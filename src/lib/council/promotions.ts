@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { COLOR, type Embed } from "@/lib/discord/types";
 import {
+  announceChannelFor,
   reviewChannelFor,
   rest,
   type CouncilConfig,
@@ -282,9 +283,10 @@ export async function approveRequest(
     });
   }
 
-  if (config.announceChannelId) {
+  const announceChannel = announceChannelFor(config, divisions, to);
+  if (announceChannel) {
     const into = feedIn ? ` of ${divisionLabel(to)}` : "";
-    await rest.createMessage(config.announceChannelId, {
+    await rest.createMessage(announceChannel, {
       embeds: [
         panel(
           "Promotion",

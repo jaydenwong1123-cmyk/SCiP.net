@@ -48,6 +48,7 @@ export type DivisionConfig = {
   staffRoleId: string;
   reviewChannelId: string;
   divisionRoleId: string;
+  announceChannelId: string;
 };
 
 export type DivisionConfigs = Record<DivisionKey, DivisionConfig>;
@@ -57,6 +58,7 @@ export const EMPTY_DIVISION: DivisionConfig = {
   staffRoleId: "",
   reviewChannelId: "",
   divisionRoleId: "",
+  announceChannelId: "",
 };
 
 export function emptyDivisionConfigs(): DivisionConfigs {
@@ -85,6 +87,7 @@ const pickDivision = (row: DivisionConfig): DivisionConfig => ({
   staffRoleId: row.staffRoleId,
   reviewChannelId: row.reviewChannelId,
   divisionRoleId: row.divisionRoleId,
+  announceChannelId: row.announceChannelId,
 });
 
 // One settings row per server, keyed by the server's id, so each server The
@@ -172,5 +175,22 @@ export function reviewChannelFor(
   return (
     divisions[division].reviewChannelId ||
     divisions[DIVISIONS[division].parent].reviewChannelId
+  );
+}
+
+/**
+ * Where a division's approved promotions are announced: its own announce
+ * channel, else its parent's, else the server-wide one (the single channel
+ * servers set before each division had its own).
+ */
+export function announceChannelFor(
+  config: CouncilConfig,
+  divisions: DivisionConfigs,
+  division: DivisionKey
+): string {
+  return (
+    divisions[division].announceChannelId ||
+    divisions[DIVISIONS[division].parent].announceChannelId ||
+    config.announceChannelId
   );
 }
