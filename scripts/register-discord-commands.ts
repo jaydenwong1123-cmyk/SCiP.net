@@ -36,13 +36,13 @@ const API = "https://discord.com/api/v10";
 
 // Each bot is its own Discord application with its own set of variables.
 //
-// The Engine serves every server it is invited to, so its commands are
+// Both bots serve every server they are invited to, so their commands are
 // registered GLOBALLY (they can take up to an hour to show up in a server the
-// first time). Its old guild-only copy in the home server is cleared at the
+// first time). The old guild-only copy in the home server is cleared at the
 // same time, or that server would list every command twice.
 const BOTS = {
   engine: { tag: "engine", prefix: "DISCORD", commands: COMMANDS, global: true },
-  council: { tag: "council", prefix: "COUNCIL", commands: COUNCIL_COMMANDS, global: false },
+  council: { tag: "council", prefix: "COUNCIL", commands: COUNCIL_COMMANDS, global: true },
 } as const;
 
 const choice = (process.argv[2] ?? "engine") as keyof typeof BOTS;

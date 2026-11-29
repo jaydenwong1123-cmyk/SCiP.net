@@ -104,9 +104,9 @@ export function securityGate(
     return `${profile.name} only works in its own server.`;
   }
 
-  // The Engine is allowed to run with Administrator; The Crimson Hand is not.
+  // Both bots are allowed to run with Administrator.
   const unsafe = botPermissionProblem(interaction.app_permissions, profile.name, {
-    allowAdministrator: profile.bot === "engine",
+    allowAdministrator: true,
   });
   if (unsafe) return unsafe;
 

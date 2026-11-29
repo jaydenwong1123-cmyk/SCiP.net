@@ -91,10 +91,10 @@ describe("securityGate", () => {
     expect(securityGate(PROFILE, admin, OPEN, "read")).toBeNull();
   });
 
-  it("still refuses to run The Crimson Hand with Administrator", () => {
-    const risky = interaction({ appPermissions: "8", admin: true });
+  it("lets The Crimson Hand run with Administrator", () => {
+    const admin = interaction({ appPermissions: "8", admin: true });
     const council = { ...PROFILE, bot: "council" as const, name: "The Crimson Hand" };
-    expect(securityGate(council, risky, OPEN, "read")).toMatch(/switched off/);
+    expect(securityGate(council, admin, OPEN, "read")).toBeNull();
   });
 
   it("freezes changes during a lockdown but not look-ups", () => {

@@ -68,9 +68,15 @@ returns **401**. See Part 5 of the-engine.md for the exact command.
 4. **Move The Crimson Hand's role above every rank role and division role** in Server
    Settings → Roles. If you skip this, approvals fail, but the bot tells you why.
    Keep it **below every staff role**: anything beneath the bot is what a stolen
-   bot token could hand out. And never give it Administrator. It switches itself
-   off if its role has that or any other dangerous permission (see
+   bot token could hand out. It may run with Administrator, but it switches itself
+   off if its role has any other dangerous permission without Administrator (see
    [Security](#security-anti-nuke)).
+
+**Other servers.** The Crimson Hand works in any server it is invited to. Each
+server has its own settings, ranks, points and lockdown, and is set up with the
+same `/crimson setup` steps. Commands are registered globally, so a new server can
+take up to an hour to see them. For anyone else to invite it, turn on
+**Public Bot** in the developer portal (Bot tab).
 
 ---
 
@@ -297,7 +303,6 @@ Problems specific to The Crimson Hand:
 | "…has no ranks yet" | `/crimson rank add` for that division |
 | A rank moved to the wrong division | A role can only sit on one ladder. Run `rank add` again with the right division |
 | "…is in lockdown" | Check the security channel for why, then a server administrator runs `/security unlock` |
-| "The Crimson Hand only works in its own server" | `COUNCIL_GUILD_ID` on Vercel names a different server. Fix it and redeploy |
 
 ## Where the code lives
 

@@ -128,12 +128,15 @@ const SECURITY: SecurityProfile = {
   bot: "council",
   name: "The Crimson Hand",
   guildEnv: "COUNCIL_GUILD_ID",
+  // Settings, ranks and points are all kept per server, so The Crimson Hand
+  // can serve every server it is invited to.
+  anyServer: true,
   setupCommand: "/crimson setup",
   engageLabel: "Scarlet Representatives, the Hands of the O5 and server administrators",
   throttles: ["roles", "points", "announce"],
   rest,
   panel,
-  saveLock: saveCouncilConfig,
+  saveLock: (state, guildId) => saveCouncilConfig(guildId, state),
 };
 
 type Ctx = {
@@ -687,7 +690,7 @@ async function handleDoublePoints(
 
   if (path === "double end") {
     if (!running) return text("Double points are not on.");
-    await saveCouncilConfig({ doublePointsUntil: null, doublePointsById: actor.id });
+    await saveCouncilConfig(ctx.guildId, { doublePointsUntil: null, doublePointsById: actor.id });
     await securityAlert(
       SECURITY,
       ctx.config,
@@ -726,8 +729,7 @@ async function handleDoublePoints(
       `"${typed.trim().slice(0, 20)}" is not a length of at least 1 minute. Use minutes (\`90\`), \`2h\`, \`1h30m\` or \`1:30\`. Nothing was changed.`
     );
   }
-  const saved = await saveCouncilConfig({
-    guildId: ctx.guildId,
+  const saved = await saveCouncilConfig(ctx.guildId, {
     doublePointsUntil: until,
     doublePointsById: actor.id,
   });
@@ -1108,7 +1110,7 @@ async function handleCrimson(
     if (changed.length === 0) {
       return text("Nothing to change. Pass at least one role or channel, or run `/crimson settings` to see what is set.");
     }
-    const saved = await saveCouncilConfig(patch);
+    const saved = await saveCouncilConfig(guildId, patch);
     await securityAlert(
       SECURITY,
       saved,
@@ -1150,7 +1152,7 @@ async function handleCrimson(
       if (unsafe) return text(`${unsafe} Nothing was saved.`);
     }
     // Remember the server id too: the first config command run may be this one.
-    if (!ctx.config.guildId) await saveCouncilConfig({ guildId });
+    if (!ctx.config.guildId) await saveCouncilConfig(guildId, {});
     const saved = await saveDivisionConfig(guildId, division, patch);
     await securityAlert(
       SECURITY,
@@ -1533,13 +1535,13 @@ export async function handleInteraction(
   if (!guildId) return text("The Crimson Hand only works inside the server, not in DMs.");
 
   const [config, divisions] = await Promise.all([
-    getCouncilConfig(),
+    getCouncilConfig(guildId),
     getDivisionConfigs(guildId),
   ]);
   const ctx: Ctx = { interaction, member: interaction.member, guildId, config, divisions };
 
-  // The anti-nuke gate (lib/discord/guard.ts): this server only, never while
-  // the bot holds dangerous permissions, and no changes during a lockdown.
+  // The anti-nuke gate (lib/discord/guard.ts): never while the bot holds
+  // dangerous permissions, and no changes during this server's lockdown.
   const blocked = securityGate(SECURITY, interaction, config, accessOf(interaction));
   if (blocked) return privately(text(blocked));
 
