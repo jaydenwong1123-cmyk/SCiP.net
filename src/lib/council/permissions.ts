@@ -10,10 +10,10 @@ import { DIVISION_KEYS, DIVISIONS, type DivisionKey } from "./divisions";
 //   HANDS OF THE O5         — everything, including the bot's configuration
 //   SCARLET REPRESENTATIVE  — reviews, assigns and awards points in every
 //                             division, and posts announcements
-//   DIVISION HR (reviewer)  — reviews, assigns and awards points in their own
-//                             division; Judicial HR also covers Enforcers and
-//                             Legislators
-//   DIVISION STAFF          — awards points in their own division only
+//   DIVISION HMR (reviewer) — reviews, assigns and awards points in their own
+//                             division
+//   DIVISION MR             — awards points in their own division and runs
+//                             /shift admin on its members
 //   MEMBER                  — checks points, the leaderboard, requests promotion
 //
 // Server administrators always count as Hands, so the bot cannot be locked out
@@ -81,7 +81,7 @@ export function reviewableDivisions(
  * The base gate for everything the bot does.
  *
  * An unset member role means everyone in the server. When it is set, anyone
- * holding a role the bot itself recognises still gets through — a division HR
+ * holding a role the bot itself recognises still gets through — a division HMR
  * should not be locked out for lacking the generic member role.
  */
 export function isMember(

@@ -1297,8 +1297,8 @@ model CouncilDivisionConfig {
   guildId  String
   division String
 
-  // The division's HR: approves its promotions, assigns members to it, and
-  // awards its points. A subdivision is also reviewed by its parent's HR.
+  // The division's HMR: approves its promotions, assigns members to it, and
+  // awards its points. A subdivision is also reviewed by its parent's HMR.
   reviewerRoleId  String @default("")
   // Awards and removes points in this division only.
   staffRoleId     String @default("")

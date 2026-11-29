@@ -21,11 +21,11 @@ import { getLadders, nextStep, type CouncilRung } from "./ranks";
 //
 //   /promote request -> eligibility is checked against the member's OWN
 //   division's ladder -> an embed lands in that division's review channel ->
-//   that division's HR (or Scarlet / Hands) decides -> the bot swaps the roles.
+//   that division's HMR (or Scarlet / Hands) decides -> the bot swaps the roles.
 //
-// A request from the top of Judicial Enforcers or Legislators asks for the
-// lowest Judicial HR rung instead; it is posted to, and decided by, Judicial,
-// and approving it moves the member into Judicial with their points.
+// A request from the top of a subdivision (none exist right now) asks for the
+// lowest rung of the division it feeds into; it is posted to, and decided by,
+// that division, and approving it moves the member there with their points.
 
 export type RequestOutcome =
   | { ok: true; requestId: string; to: CouncilRung; toDivision: DivisionKey }
@@ -47,7 +47,7 @@ export async function createRequest(
     return {
       ok: false,
       message:
-        "You have not been assigned to a division yet. Your division's HR assigns you with /division assign.",
+        "You have not been assigned to a division yet. Your division's HMR assigns you with /division assign.",
     };
   }
 
@@ -251,7 +251,7 @@ export async function approveRequest(
 
   if (feedIn) {
     // Points carry over into the parent. Never downward: a member who already
-    // had a larger Judicial balance keeps it.
+    // had a larger balance in the parent keeps it.
     const source = await ensureStanding(guildId, discordId, from);
     const carried = Math.max(target.points, source.points);
     await db.$transaction([
@@ -291,7 +291,7 @@ export async function approveRequest(
           `${mention(discordId)} has been advanced to **${request.toLabel}**${into}, effective immediately.`,
           {
             color: COLOR.approved,
-            footer: { text: `${divisionLabel(to)} · By order of ${DIVISIONS[DIVISIONS[to].parent].label} HR` },
+            footer: { text: `${divisionLabel(to)} · By order of ${DIVISIONS[DIVISIONS[to].parent].label} HMR` },
             timestamp: now.toISOString(),
           }
         ),

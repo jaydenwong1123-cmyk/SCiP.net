@@ -12,10 +12,7 @@ reviewers.**
 Hands of the O5          ┐ handpicked, never on a ladder
 Scarlet Representative   ┘
  ├─ Clerical      LR → MR → HR
- ├─ Operational   LR → MR → HR
- └─ Judicial      HR
-      ├─ Judicial Enforcers    ─┐ the top rank of either promotes
-      └─ Judicial Legislators  ─┘ into the lowest Judicial HR rank
+ └─ Operational   LR → MR → HR
 ```
 
 It runs from the same website as The Engine, so there is still nothing to install.
@@ -104,25 +101,17 @@ Run this once per division. Each option is optional, so you can come back and ch
 one at a time.
 
 ```
-/crimson division division:Clerical hr_role:@Clerical HR mr_role:@Clerical MR review_channel:#clerical-promotions division_role:@Clerical
+/crimson division division:Clerical hmr_role:@Clerical HMR mr_role:@Clerical MR review_channel:#clerical-promotions division_role:@Clerical
 ```
 
 | Option | What it does |
 |---|---|
-| `hr_role` | The division's HR. Approves its promotions, assigns and transfers members into it, awards its points |
-| `mr_role` | Can award and remove points in this division only |
+| `hmr_role` | The division's HMR. Approves its promotions, assigns and transfers members into it, awards its points |
+| `mr_role` | Can award and remove points in this division, and run `/shift admin` on its members |
 | `review_channel` | Where this division's promotion requests are posted |
 | `division_role` | Optional. A role everyone in the division wears. It is given on assignment and removed on transfer |
 
-Do this for **Clerical**, **Operational** and **Judicial**, then for **Judicial
-Enforcers** and **Judicial Legislators**.
-
-For the two Judicial subdivisions, `hr_role` and `review_channel` can be left empty:
-
-- **Judicial HR automatically reviews both subdivisions.**
-- A subdivision without its own review channel uses Judicial's channel.
-
-You will usually only set an `mr_role` and a `division_role` for them.
+Do this for **Clerical** and **Operational**.
 
 Check everything with `/crimson settings`.
 
@@ -135,22 +124,12 @@ label (LR/MR/HR) for display. The order comes from the points.
 /crimson rank add division:Clerical role:@Clerical Cadet points:0 band:LR
 /crimson rank add division:Clerical role:@Clerical Officer points:100 band:MR
 /crimson rank add division:Clerical role:@Clerical Director points:300 band:HR
-
-/crimson rank add division:Judicial Enforcers role:@Enforcer points:0 band:LR
-/crimson rank add division:Judicial Enforcers role:@Senior Enforcer points:150 band:MR
-
-/crimson rank add division:Judicial Legislators role:@Clerk of Law points:0 band:LR
-/crimson rank add division:Judicial Legislators role:@Legislator points:200 band:MR
-
-/crimson rank add division:Judicial role:@Magistrate points:400 band:HR
-/crimson rank add division:Judicial role:@High Justice points:600 band:HR
 ```
 
 Rank applications work as they do in The Engine: add `form:https://forms.gle/...`
 to a rank.
 
-Check the ladders with `/crimson rank list`. It shows every division, and notes that
-the top Enforcer and Legislator ranks lead into Judicial.
+Check the ladders with `/crimson rank list`. It shows every division.
 
 > **Do not add Hands of the O5 or Scarlet Representative as ranks.** They are
 > handpicked, and the bot refuses them.
@@ -159,30 +138,20 @@ the top Enforcer and Legislator ranks lead into Judicial.
 
 ## How it works day to day
 
-1. **Assign.** A division's HR runs `/division assign user:@someone division:Clerical`.
+1. **Assign.** A division's HMR runs `/division assign user:@someone division:Clerical`.
    The member now climbs the Clerical ladder.
 2. **Earn.** `/points add user:@someone amount:25` awards points **in their current
-   division**. Only that division's staff or HR (or Scarlet or Hands) can do it.
+   division**. Only that division's MR or HMR (or Scarlet or Hands) can do it.
 3. **Request.** The member runs `/promote request`. The panel goes to *their
    division's* review channel.
-4. **Decide.** Only that division's HR (or Scarlet or Hands) can press Approve or
+4. **Decide.** Only that division's HMR (or Scarlet or Hands) can press Approve or
    Deny. Anyone else is refused privately.
-
-### From Enforcers or Legislators into Judicial HR
-
-When a member at the **top** Enforcer or Legislator rank has enough points, running
-`/promote request` asks for the **lowest Judicial rank**. The panel says
-*Judicial Enforcers → Judicial* and goes to Judicial's review channel. Approving it:
-
-- gives them the Judicial rank and removes their old one,
-- swaps their division role (Enforcers → Judicial),
-- moves them into Judicial, **taking their points with them**.
 
 ### Transfers
 
 `/division assign` on someone already in another division transfers them. Only
 someone with authority over **both** divisions can do this, which in practice means
-Scarlet or Hands. That stops one division's HR taking members from another.
+Scarlet or Hands. That stops one division's HMR taking members from another.
 
 On a transfer, the member loses the old division's rank and division roles, and any
 open request is withdrawn. Their points and rank in the old division are **kept**. If
@@ -202,7 +171,7 @@ the shift in.
   The panel also shows your all-time shift count, total and average time, and the
   points your shifts have earned.
 - **`/shift active`** lists everyone on shift now and how long they have been on.
-- **`/shift admin user:@someone`** opens the same panel for HR, with **Start**,
+- **`/shift admin user:@someone`** opens the same panel for the division's MR and HMR, with **Start**,
   **End**, **Add time**, **Set time** and **Delete**. Time can be typed as `90`,
   `1h30m` or `1:30`. Deleting throws the shift away without paying any points, and
   asks you to confirm first.
@@ -272,18 +241,18 @@ picture, including the steps only you can take in Discord. In short:
 
 | Command | Who |
 |---|---|
-| `/points add / remove / set user amount [reason]` | That division's staff or HR, Scarlet, Hands |
+| `/points add / remove / set user amount [reason]` | That division's MR or HMR, Scarlet, Hands |
 | `/points history user [division]` | Same |
 | `/points check [user] [division]` | Anyone |
 | `/leaderboard [division]` | Anyone. Defaults to your own division |
 | `/promote request` | Anyone in a division |
 | `/promote list [division]` | Reviewers. Shows only the divisions you can review |
-| `/division assign user division` | That division's HR (and the old division's HR, for a transfer), Scarlet, Hands |
-| `/division remove user` | Their division's HR, Scarlet, Hands |
+| `/division assign user division` | That division's HMR (and the old division's HMR, for a transfer), Scarlet, Hands |
+| `/division remove user` | Their division's HMR, Scarlet, Hands |
 | `/division info [user]` | Anyone |
 | `/shift manage` | Anyone in a division |
 | `/shift active` | Anyone |
-| `/shift admin user` | Their division's HR, Scarlet, Hands |
+| `/shift admin user` | Their division's MR or HMR, Scarlet, Hands |
 | `/shift double start duration`, `/shift double end` | Scarlet, Hands |
 | `/announce channel [colour]` | Scarlet, Hands |
 | `/crimson setup`, `/crimson division`, `/crimson rank …`, `/crimson settings` | Hands (`hands_role` and `security_channel`: server administrators) |
@@ -298,8 +267,8 @@ Problems specific to The Crimson Hand:
 
 | What you see | Fix |
 |---|---|
-| "…has no review channel" | `/crimson division` for that division (or, for a subdivision, for Judicial) with `review_channel` |
-| "You have not been assigned to a division yet" | Their HR runs `/division assign` |
+| "…has no review channel" | `/crimson division` for that division with `review_channel` |
+| "You have not been assigned to a division yet" | Their HMR runs `/division assign` |
 | "…has no ranks yet" | `/crimson rank add` for that division |
 | A rank moved to the wrong division | A role can only sit on one ladder. Run `rank add` again with the right division |
 | "…is in lockdown" | Check the security channel for why, then a server administrator runs `/security unlock` |
@@ -309,9 +278,9 @@ Problems specific to The Crimson Hand:
 | Path | What it is |
 |---|---|
 | [`src/app/api/discord/council/interactions/route.ts`](../src/app/api/discord/council/interactions/route.ts) | The endpoint Discord talks to |
-| [`src/lib/council/divisions.ts`](../src/lib/council/divisions.ts) | The five divisions and how they connect |
+| [`src/lib/council/divisions.ts`](../src/lib/council/divisions.ts) | The two divisions |
 | [`src/lib/council/permissions.ts`](../src/lib/council/permissions.ts) | Who can act in which division |
-| [`src/lib/council/ranks.ts`](../src/lib/council/ranks.ts) | The ladders and the Enforcers/Legislators → Judicial step |
+| [`src/lib/council/ranks.ts`](../src/lib/council/ranks.ts) | The division ladders |
 | [`src/lib/council/shift-points.ts`](../src/lib/council/shift-points.ts) | How shift time turns into points, and the double-points multiplier. Change the table here |
 | [`src/lib/council/shifts.ts`](../src/lib/council/shifts.ts) | Starting, pausing, adjusting and ending shifts |
 | [`src/lib/council/command-defs.ts`](../src/lib/council/command-defs.ts) | The command list. Edit it, then run `npm run council:register` |

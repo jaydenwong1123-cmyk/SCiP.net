@@ -162,8 +162,8 @@ export async function saveDivisionConfig(
 
 /**
  * Where a division's promotion requests are posted: its own review channel,
- * or its parent's when it has none — so the Judicial subdivisions can share
- * Judicial's channel without being configured twice.
+ * or its parent's when it has none — so a subdivision can share its parent's
+ * channel without being configured twice.
  */
 export function reviewChannelFor(
   divisions: DivisionConfigs,

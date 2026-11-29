@@ -12,7 +12,7 @@ import { formatDuration, shiftMultiplier, shiftPoints } from "./shift-points";
 // worked out from the timestamps every time it is shown —
 //
 //   (end or now) − start − finished breaks − the break in progress
-//                + whatever HR has added or taken away
+//                + whatever MR/HMR have added or taken away
 //
 // Ending a shift freezes that number, converts it to points
 // (./shift-points.ts), doubles them if double points are on, and pays them into
@@ -23,7 +23,7 @@ const activeKey = (guildId: string, discordId: string) => `${guildId}:${discordI
 const secondsBetween = (from: Date, to: Date) =>
   Math.floor((to.getTime() - from.getTime()) / 1000);
 
-/** Time on shift so far, before HR's adjustment. */
+/** Time on shift so far, before staff adjustments. */
 function workedSeconds(shift: CouncilShift, now: Date): number {
   const end = shift.endedAt ?? now;
   const onBreak = shift.pausedAt ? secondsBetween(shift.pausedAt, end) : 0;
@@ -123,7 +123,7 @@ export async function togglePause(
   return { ok: true, shift: updated };
 }
 
-/** Add time to a live shift (HR). Negative minutes take it away. */
+/** Add time to a live shift (MR/HMR). Negative minutes take it away. */
 export async function addShiftTime(
   guildId: string,
   discordId: string,
@@ -138,7 +138,7 @@ export async function addShiftTime(
   return { ok: true, shift: updated };
 }
 
-/** Make a live shift read exactly `minutes` (HR). It keeps running from there. */
+/** Make a live shift read exactly `minutes` (MR/HMR). It keeps running from there. */
 export async function setShiftTime(
   guildId: string,
   discordId: string,
@@ -153,7 +153,7 @@ export async function setShiftTime(
   return { ok: true, shift: updated };
 }
 
-/** Throw a live shift away without paying for it (HR). */
+/** Throw a live shift away without paying for it (MR/HMR). */
 export async function deleteShift(
   guildId: string,
   discordId: string

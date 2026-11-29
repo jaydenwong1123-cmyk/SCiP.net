@@ -174,7 +174,7 @@ export function applicationPrompt(rung: CouncilRung): MessagePayload {
         `**${rung.label}** needs an application as well as points. You have the points.\n\n` +
           "1. Open the form below and fill it in.\n" +
           "2. Come back here and press **I've submitted it**.\n\n" +
-          "-# Your request only reaches your division's HR after step 2.",
+          "-# Your request only reaches your division's HMR after step 2.",
         { color: COLOR.pending }
       ),
     ],
@@ -304,7 +304,7 @@ export function shiftEmbed(input: ShiftPanelInput): Embed {
         `**Status**: ${status}\n` +
         `**Started**: <t:${unix(active.startedAt)}:R>\n` +
         `**Time on shift**: ${formatDuration(input.seconds)}` +
-        (active.adjustSeconds !== 0 ? "\n-# Includes a correction by HR." : ""),
+        (active.adjustSeconds !== 0 ? "\n-# Includes a staff correction." : ""),
       inline: false,
     });
   }
@@ -356,7 +356,7 @@ export function shiftButtons(discordId: string, active: CouncilShift | null): Me
   ];
 }
 
-/** HR's controls over someone else's shift. */
+/** MR/HMR's controls over someone else's shift. */
 export function shiftAdminButtons(discordId: string, active: CouncilShift | null): MessageComponent[] {
   const on = !!active;
   const id = (verb: string) => customId("shiftadm", verb, discordId);

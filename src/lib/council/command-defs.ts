@@ -17,7 +17,7 @@ const userOption = {
   required: true,
 };
 
-// Number, not Integer: a short shift pays half a point, so HR needs to be
+// Number, not Integer: a short shift pays half a point, so staff need to be
 // able to correct by halves too.
 const amountOption = {
   name: "amount",
@@ -109,7 +109,7 @@ export const COUNCIL_COMMANDS = [
     options: [
       {
         name: "request",
-        description: "Ask your division's HR to advance you to the next rank",
+        description: "Ask your division's HMR to advance you to the next rank",
         type: OptionType.SubCommand,
       },
       {
@@ -160,7 +160,7 @@ export const COUNCIL_COMMANDS = [
       },
       {
         name: "admin",
-        description: "Start, end, delete or change the time of a member's shift (HR)",
+        description: "Start, end, delete or change the time of a member's shift (MR and HMR)",
         type: OptionType.SubCommand,
         options: [userOption],
       },
@@ -269,8 +269,8 @@ export const COUNCIL_COMMANDS = [
         options: [
           divisionOption(true, "The division to configure"),
           {
-            name: "hr_role",
-            description: "The division's HR — approves promotions, assigns members",
+            name: "hmr_role",
+            description: "The division's HMR — approves promotions, assigns members",
             type: OptionType.Role,
             required: false,
           },

@@ -182,9 +182,9 @@ const update = (payload: MessagePayload): InteractionResponse => ({
 const refuse = (what: string, who: string) =>
   privately(text(`You do not have clearance to ${what}. This is limited to ${who}.`));
 
-/** "Judicial HR" for Judicial and both of its subdivisions. */
+/** "Clerical HMR": the division's (or its parent's) reviewer role. */
 const hrLabel = (division: DivisionKey) =>
-  `${DIVISIONS[DIVISIONS[division].parent].label} HR`;
+  `${DIVISIONS[DIVISIONS[division].parent].label} HMR`;
 
 const hrOf = (division: DivisionKey) =>
   `${hrLabel(division)}, Scarlet Representatives and the Hands of the O5`;
@@ -311,7 +311,7 @@ async function handlePoints(
   if (!canAward(ctx.member, ctx.config, ctx.divisions, division)) {
     return refuse(
       `manage points in ${divisionLabel(division)}`,
-      `that division's MR and HR`
+      `that division's MR and HMR`
     );
   }
 
@@ -486,7 +486,7 @@ async function handlePromote(
     if (scope.length === 0) {
       return refuse(
         only ? `review ${divisionLabel(only)} promotions` : "review promotions",
-        only ? hrOf(only) : "division HR"
+        only ? hrOf(only) : "division HMR"
       );
     }
     const open = await pendingRequests(ctx.guildId, scope, 15);
@@ -569,7 +569,7 @@ async function handleDivision(
   // path === "assign"
   const division = divisionOpt(opts);
   if (!division) return text("No division was given.");
-  // A transfer takes authority over BOTH divisions, so one division's HR
+  // A transfer takes authority over BOTH divisions, so one division's HMR
   // cannot quietly take members from another.
   if (!canReview(ctx.member, ctx.config, ctx.divisions, division)) {
     return refuse(`assign members to ${divisionLabel(division)}`, hrOf(division));
@@ -601,7 +601,7 @@ async function handleShift(
   opts: Opts
 ): Promise<InteractionResponse> {
   // The panels are posted in the open so the channel can see who is on duty.
-  // The buttons still only answer their owner (or HR, on the admin panel), and
+  // The buttons still only answer their owner (or MR/HMR, on the admin panel), and
   // refusals stay private.
   if (path === "manage") {
     return reply(await shiftPanel(ctx, actorOf(ctx.interaction).id, false), {
@@ -635,7 +635,7 @@ async function handleShift(
   return reply(await shiftPanel(ctx, target, true), { ephemeral: false });
 }
 
-/** The panel for one member's shift: their own (/shift manage) or HR's view. */
+/** The panel for one member's shift: their own (/shift manage) or MR/HMR's view. */
 async function shiftPanel(
   ctx: Ctx,
   discordId: string,
@@ -748,9 +748,9 @@ async function handleDoublePoints(
 }
 
 /**
- * Null when the actor may run /shift admin on this member: HR of the division
- * the shift is in (or the member's division, when they are off shift), and
- * Scarlet and Hands everywhere.
+ * Null when the actor may run /shift admin on this member: MR or HMR of the
+ * division the shift is in (or the member's division, when they are off
+ * shift), and Scarlet and Hands everywhere.
  */
 async function shiftAuthority(
   ctx: Ctx,
@@ -762,9 +762,12 @@ async function shiftAuthority(
       ? active.division
       : await currentDivision(ctx.guildId, target);
   if (division) {
-    return canReview(ctx.member, ctx.config, ctx.divisions, division)
+    return canAward(ctx.member, ctx.config, ctx.divisions, division)
       ? null
-      : refuse(`manage ${divisionLabel(division)} shifts`, hrOf(division));
+      : refuse(
+          `manage ${divisionLabel(division)} shifts`,
+          `${divisionLabel(division)} MR, ${hrOf(division)}`
+        );
   }
   return isScarlet(ctx.member, ctx.config)
     ? null
@@ -780,7 +783,7 @@ async function beginShift(ctx: Ctx, discordId: string, username: string) {
     return {
       ok: false as const,
       message:
-        "Only members of a division can go on shift: the points need somewhere to go. Division HR assigns one with `/division assign`.",
+        "Only members of a division can go on shift: the points need somewhere to go. Division HMR assigns one with `/division assign`.",
     };
   }
   return startShift(ctx.guildId, discordId, username, division);
@@ -870,7 +873,7 @@ function minutesModal(verb: "addtime" | "settime", target: string): InteractionR
   };
 }
 
-/** HR's buttons on /shift admin. Authority is checked again on every press. */
+/** MR/HMR's buttons on /shift admin. Authority is checked again on every press. */
 async function handleShiftAdminButton(
   ctx: Ctx,
   verb: string,
@@ -1126,7 +1129,7 @@ async function handleCrimson(
     if (!division) return text("No division was given.");
     const patch: Partial<DivisionConfig> = {};
     const map: [string, keyof DivisionConfig][] = [
-      ["hr_role", "reviewerRoleId"],
+      ["hmr_role", "reviewerRoleId"],
       ["mr_role", "staffRoleId"],
       ["review_channel", "reviewChannelId"],
       ["division_role", "divisionRoleId"],
@@ -1143,7 +1146,7 @@ async function handleCrimson(
       return text("Nothing to change. Pass at least one role or channel.");
     }
     // The division role is handed to everyone assigned, so it is checked like
-    // a rank. The HR and MR roles are never handed out by the bot.
+    // a rank. The HMR and MR roles are never handed out by the bot.
     if (patch.divisionRoleId) {
       const unsafe = await unsafeRole(
         patch.divisionRoleId,
@@ -1318,11 +1321,11 @@ function settingsEmbed(config: CouncilConfig, divisions: DivisionConfigs): Embed
       : channel(d.reviewChannelId);
     const hr =
       parent !== key && !d.reviewerRoleId
-        ? `${role(divisions[parent].reviewerRoleId)} _(${divisionLabel(parent)} HR)_`
+        ? `${role(divisions[parent].reviewerRoleId)} _(${divisionLabel(parent)} HMR)_`
         : role(d.reviewerRoleId);
     fields.push({
       name: DIVISIONS[key].label,
-      value: `HR: ${hr}\nMR: ${role(d.staffRoleId)}\nReview: ${review}\nDivision role: ${role(d.divisionRoleId)}`,
+      value: `HMR: ${hr}\nMR: ${role(d.staffRoleId)}\nReview: ${review}\nDivision role: ${role(d.divisionRoleId)}`,
       inline: true,
     });
   }

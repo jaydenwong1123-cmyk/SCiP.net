@@ -16,7 +16,7 @@ import {
 } from "./permissions";
 
 // Who may act in which division. The failure this guards against is one
-// division's HR promoting, or handing points to, members of another.
+// division's HMR promoting, or handing points to, members of another.
 
 const CONFIG: CouncilConfig = {
   ...EMPTY_CONFIG,
@@ -29,9 +29,6 @@ const DIVS: DivisionConfigs = {
   ...emptyDivisionConfigs(),
   clerical: { reviewerRoleId: "c-hr", staffRoleId: "c-staff", reviewChannelId: "", divisionRoleId: "c-div" },
   operational: { reviewerRoleId: "o-hr", staffRoleId: "o-staff", reviewChannelId: "", divisionRoleId: "" },
-  judicial: { reviewerRoleId: "j-hr", staffRoleId: "j-staff", reviewChannelId: "", divisionRoleId: "" },
-  enforcers: { reviewerRoleId: "", staffRoleId: "e-staff", reviewChannelId: "", divisionRoleId: "" },
-  legislators: { reviewerRoleId: "", staffRoleId: "", reviewChannelId: "", divisionRoleId: "" },
 };
 
 const member = (roles: string[], permissions = "0"): InteractionMember => ({
@@ -41,26 +38,15 @@ const member = (roles: string[], permissions = "0"): InteractionMember => ({
 });
 
 describe("division review", () => {
-  it("lets a division's HR review only their own division", () => {
+  it("lets a division's HMR review only their own division", () => {
     expect(canReview(member(["c-hr"]), CONFIG, DIVS, "clerical")).toBe(true);
     expect(canReview(member(["c-hr"]), CONFIG, DIVS, "operational")).toBe(false);
-    expect(canReview(member(["c-hr"]), CONFIG, DIVS, "judicial")).toBe(false);
-  });
-
-  it("lets Judicial HR review both Judicial subdivisions", () => {
-    const jhr = member(["j-hr"]);
-    expect(canReview(jhr, CONFIG, DIVS, "enforcers")).toBe(true);
-    expect(canReview(jhr, CONFIG, DIVS, "legislators")).toBe(true);
-    expect(reviewableDivisions(jhr, CONFIG, DIVS)).toEqual([
-      "judicial",
-      "enforcers",
-      "legislators",
-    ]);
+    expect(reviewableDivisions(member(["c-hr"]), CONFIG, DIVS)).toEqual(["clerical"]);
   });
 
   it("lets Scarlet and Hands review everything", () => {
     for (const roles of [["scarlet"], ["hands"]]) {
-      expect(reviewableDivisions(member(roles), CONFIG, DIVS)).toHaveLength(5);
+      expect(reviewableDivisions(member(roles), CONFIG, DIVS)).toHaveLength(2);
     }
   });
 
@@ -76,22 +62,11 @@ describe("division review", () => {
 });
 
 describe("points authority", () => {
-  it("lets staff award points in their division but not review it", () => {
+  it("lets MR award points in their division but not review it", () => {
     const staff = member(["o-staff"]);
     expect(canAward(staff, CONFIG, DIVS, "operational")).toBe(true);
     expect(canReview(staff, CONFIG, DIVS, "operational")).toBe(false);
     expect(canAward(staff, CONFIG, DIVS, "clerical")).toBe(false);
-  });
-
-  it("keeps subdivision staff inside their subdivision", () => {
-    const e = member(["e-staff"]);
-    expect(canAward(e, CONFIG, DIVS, "enforcers")).toBe(true);
-    expect(canAward(e, CONFIG, DIVS, "legislators")).toBe(false);
-    expect(canAward(e, CONFIG, DIVS, "judicial")).toBe(false);
-  });
-
-  it("lets Judicial staff award in the subdivisions", () => {
-    expect(canAward(member(["j-staff"]), CONFIG, DIVS, "legislators")).toBe(true);
   });
 });
 
