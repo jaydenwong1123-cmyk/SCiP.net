@@ -210,14 +210,11 @@ export const leaderboardButtonId = (
 ) => customId("lb", `${division}.${page}.${slot}`, viewerId);
 
 export function leaderboardEmbed(division: DivisionKey, input: LeaderboardPage): Embed {
-  const body =
-    input.rows.length === 0
-      ? "_Nobody in this division has been awarded points yet._"
-      : leaderboardBody(input);
-  return panel(`${divisionLabel(division)} Leaderboard`, body, {
+  // Same layout as The Engine's; the division is named in the footer.
+  return panel("Points Leaderboard", leaderboardBody(input), {
     color: COLOR.neutral,
     fields: viewerField(input),
-    footer: { text: `Division: ${divisionLabel(division)} · ranked by service points` },
+    footer: { text: `${divisionLabel(division)} · Ranked by points · ties go to whoever got there first` },
     timestamp: new Date().toISOString(),
   });
 }
