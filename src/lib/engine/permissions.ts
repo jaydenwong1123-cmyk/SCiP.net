@@ -8,11 +8,11 @@ import type { EngineConfig } from "./config";
 //   OWNER         — edits the rank ladder and the bot's settings
 //   HIGH COMMAND  — posts announcements
 //   HIGH RANK     — approves and denies promotion requests
-//   STAFF         — awards and removes points
+//   MR (Staff)    — awards and removes points
 //   MEMBER        — checks their own points, sees the leaderboard, asks to be
 //                    promoted
 //
-// Inheritance is the point: Owner should not need the staff role pinned on as
+// Inheritance is the point: Owner should not need the MR role pinned on as
 // well just to award a point. A tier whose role is unconfigured is simply
 // unreachable through roles — it does not silently fall open.
 
@@ -30,7 +30,7 @@ export type TierValue = (typeof Tier)[keyof typeof Tier];
 export const TIER_LABEL: Record<TierValue, string> = {
   [Tier.None]: "not authorised",
   [Tier.Member]: "Member",
-  [Tier.Staff]: "Staff",
+  [Tier.Staff]: "MR",
   [Tier.HighRank]: "High Rank",
   [Tier.HighCommand]: "High Command",
   [Tier.Owner]: "Owner",

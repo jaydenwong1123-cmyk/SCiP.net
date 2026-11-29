@@ -104,13 +104,13 @@ Run this once per division. Each option is optional, so you can come back and ch
 one at a time.
 
 ```
-/crimson division division:Clerical hr_role:@Clerical HR staff_role:@Clerical MR review_channel:#clerical-promotions division_role:@Clerical
+/crimson division division:Clerical hr_role:@Clerical HR mr_role:@Clerical MR review_channel:#clerical-promotions division_role:@Clerical
 ```
 
 | Option | What it does |
 |---|---|
 | `hr_role` | The division's HR. Approves its promotions, assigns and transfers members into it, awards its points |
-| `staff_role` | Can award and remove points in this division only |
+| `mr_role` | Can award and remove points in this division only |
 | `review_channel` | Where this division's promotion requests are posted |
 | `division_role` | Optional. A role everyone in the division wears. It is given on assignment and removed on transfer |
 
@@ -122,7 +122,7 @@ For the two Judicial subdivisions, `hr_role` and `review_channel` can be left em
 - **Judicial HR automatically reviews both subdivisions.**
 - A subdivision without its own review channel uses Judicial's channel.
 
-You will usually only set a `staff_role` and a `division_role` for them.
+You will usually only set an `mr_role` and a `division_role` for them.
 
 Check everything with `/crimson settings`.
 

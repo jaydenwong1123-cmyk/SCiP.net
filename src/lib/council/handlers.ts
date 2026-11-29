@@ -311,7 +311,7 @@ async function handlePoints(
   if (!canAward(ctx.member, ctx.config, ctx.divisions, division)) {
     return refuse(
       `manage points in ${divisionLabel(division)}`,
-      `that division's staff and HR`
+      `that division's MR and HR`
     );
   }
 
@@ -1127,7 +1127,7 @@ async function handleCrimson(
     const patch: Partial<DivisionConfig> = {};
     const map: [string, keyof DivisionConfig][] = [
       ["hr_role", "reviewerRoleId"],
-      ["staff_role", "staffRoleId"],
+      ["mr_role", "staffRoleId"],
       ["review_channel", "reviewChannelId"],
       ["division_role", "divisionRoleId"],
     ];
@@ -1143,7 +1143,7 @@ async function handleCrimson(
       return text("Nothing to change. Pass at least one role or channel.");
     }
     // The division role is handed to everyone assigned, so it is checked like
-    // a rank. The HR and staff roles are never handed out by the bot.
+    // a rank. The HR and MR roles are never handed out by the bot.
     if (patch.divisionRoleId) {
       const unsafe = await unsafeRole(
         patch.divisionRoleId,
@@ -1322,7 +1322,7 @@ function settingsEmbed(config: CouncilConfig, divisions: DivisionConfigs): Embed
         : role(d.reviewerRoleId);
     fields.push({
       name: DIVISIONS[key].label,
-      value: `HR: ${hr}\nStaff: ${role(d.staffRoleId)}\nReview: ${review}\nDivision role: ${role(d.divisionRoleId)}`,
+      value: `HR: ${hr}\nMR: ${role(d.staffRoleId)}\nReview: ${review}\nDivision role: ${role(d.divisionRoleId)}`,
       inline: true,
     });
   }

@@ -275,7 +275,7 @@ export const COUNCIL_COMMANDS = [
             required: false,
           },
           {
-            name: "staff_role",
+            name: "mr_role",
             description: "May award and remove points in this division",
             type: OptionType.Role,
             required: false,

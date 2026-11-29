@@ -335,7 +335,7 @@ Set these:
 
 | Option | Pick | What it controls |
 |---|---|---|
-| `staff_role` | your staff/NCO role | who can award and remove points |
+| `mr_role` | your MR role | who can award and remove points |
 | `high_rank_role` | your high rank role | who can approve promotions |
 | `high_command_role` | your high command role | who can post announcements |
 | `owner_role` | your owner/admin role | who can edit ranks and settings |

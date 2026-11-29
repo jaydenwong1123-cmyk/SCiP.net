@@ -189,7 +189,7 @@ export const COMMANDS = [
         type: OptionType.SubCommand,
         options: [
           {
-            name: "staff_role",
+            name: "mr_role",
             description: "May award and remove points",
             type: OptionType.Role,
             required: false,

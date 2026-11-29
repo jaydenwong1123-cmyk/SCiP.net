@@ -597,7 +597,7 @@ async function handleEngine(
     const patch: Partial<EngineConfig> = { guildId };
     // Every setting ending in "Id" holds a role or channel id (a string).
     const map: [string, keyof EngineConfig & `${string}Id`][] = [
-      ["staff_role", "staffRoleId"],
+      ["mr_role", "staffRoleId"],
       ["high_rank_role", "highRankRoleId"],
       ["high_command_role", "highCommandRoleId"],
       ["owner_role", "ownerRoleId"],
@@ -767,7 +767,7 @@ function settingsEmbed(config: EngineConfig): Embed {
     color: COLOR.info,
     fields: [
       {
-        name: "Staff role",
+        name: "MR role",
         value: `${show(config.staffRoleId, "role")}\n_awards and removes points_`,
         inline: true,
       },
